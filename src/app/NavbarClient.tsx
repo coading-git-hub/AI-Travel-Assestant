@@ -12,7 +12,13 @@ export default function NavbarClient() {
   // Helper to get initials
   const getInitials = (name: string) => {
     if (!name) return "?";
-    return name.trim().charAt(0).toUpperCase();
+    const trimmed = name.trim();
+    if (!trimmed) return "?";
+    const [first, second] = trimmed.split(" ");
+    if (second && second.length > 0) {
+      return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
+    }
+    return trimmed.charAt(0).toUpperCase();
   };
 
   // Helper to close menu and navigate
@@ -25,6 +31,44 @@ export default function NavbarClient() {
   const handleLogout = () => {
     logout();
     router.push("/");
+  };
+
+  const renderAvatar = () => {
+    if (!isLoggedIn) {
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="w-6 h-6 text-gray-700"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0v.75A2.25 2.25 0 0 1 17.25 22.5h-10.5A2.25 2.25 0 0 1 4.5 20.25v-.75Z"
+          />
+        </svg>
+      );
+    }
+
+    if (user?.image) {
+      return (
+        <img
+          src={user.image}
+          alt={user.name || user.email || "User avatar"}
+          className="h-9 w-9 rounded-full object-cover border border-gray-200"
+        />
+      );
+    }
+
+    const fallbackLabel = user?.name || user?.email || "?";
+    return (
+      <div className="h-9 w-9 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white flex items-center justify-center text-sm font-semibold">
+        {getInitials(fallbackLabel)}
+      </div>
+    );
   };
 
   return (
@@ -47,13 +91,11 @@ export default function NavbarClient() {
       <div className="hidden md:block">
         <button
           onClick={() => setMenuOpen((open) => !open)}
-          className="focus:outline-none p-2"
+          className="focus:outline-none p-1"
           aria-label="User menu"
         >
-          {/* User SVG icon */}
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0v.75A2.25 2.25 0 0 1 17.25 22.5h-10.5A2.25 2.25 0 0 1 4.5 20.25v-.75Z" />
-          </svg>
+          {/* User avatar */}
+          {renderAvatar()}
         </button>
       </div>
 

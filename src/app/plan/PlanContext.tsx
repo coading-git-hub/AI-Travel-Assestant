@@ -1,5 +1,5 @@
-'use client'
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+'use client';
+import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 
 // Define the shape of the plan data
 export interface PlanData {
@@ -54,20 +54,49 @@ export const useAuth = () => {
   return context;
 };
 
+const AUTH_STORAGE_KEY = 'ai_trawell_user';
+
+const readStoredUser = (): User | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as User;
+  } catch {
+    return null;
+  }
+};
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+
+  useEffect(() => {
+    const stored = readStoredUser();
+    if (stored) {
+      setUser(stored);
+      setIsLoggedIn(true);
+    }
+  }, []);
+
   const login = (user: User) => {
     setUser(user);
     setIsLoggedIn(true);
+    try {
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      // Ignore storage errors (private mode, quota exceeded, etc.)
+    }
   };
   const logout = () => {
     setUser(null);
     setIsLoggedIn(false);
+    try {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   };
-  return (
-    <AuthContext.Provider value={{ isLoggedIn, user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({ isLoggedIn, user, login, logout }), [isLoggedIn, user]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }; 

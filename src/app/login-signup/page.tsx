@@ -32,17 +32,15 @@ export default function LoginSignupPage() {
       <div className="bg-white/90 rounded-3xl shadow-2xl p-10 max-w-md w-full mx-4 border-2 border-blue-200">
         <h2 className="text-2xl font-bold mb-6 text-center">{isLogin ? "Login" : "Signup"}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {!isLogin && (
-            <input
-              type="text"
-              name="name"
-              placeholder="Name"
-              value={form.name}
-              onChange={handleChange}
-              className="p-2 border rounded"
-              required
-            />
-          )}
+          <input
+            type="text"
+            name="name"
+            placeholder={isLogin ? "Name (for display)" : "Name"}
+            value={form.name}
+            onChange={handleChange}
+            className="p-2 border rounded"
+            required={!isLogin}
+          />
           <input
             type="email"
             name="email"
